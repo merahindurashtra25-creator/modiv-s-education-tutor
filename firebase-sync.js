@@ -99,18 +99,15 @@
   var DEFAULT_ADMIN_EMAILS = ['happinessaggarwal@gmail.com', 'divyanshdhimanteam@gmail.com', 'luxmankumar628@gmail.com'];
   function isAdminSession() {
     try {
-      if (typeof window !== "undefined" && window.location && window.location.pathname && window.location.pathname.indexOf('modivs-admin') > -1) {
-        return true;
-      }
-      if (typeof document !== "undefined" && document.body && document.body.classList.contains('is-admin')) {
-        return true;
-      }
-      var as = JSON.parse(localStorage.getItem('modivs_admin_session') || 'null');
-      if (as && (as.isAdmin === true || as.role === 'Admin')) return true;
-      var adminEmails = ((typeof window !== "undefined" && window.__ENV__ && window.__ENV__.MASTER_ADMIN_EMAILS) ? window.__ENV__.MASTER_ADMIN_EMAILS.split(",") : DEFAULT_ADMIN_EMAILS).map(function(e){ return e.trim().toLowerCase(); });
-      if (as && as.email && adminEmails.indexOf(String(as.email).toLowerCase()) > -1) return true;
+      var a = auth();
+      var fbEmail = (a && a.currentUser && !a.currentUser.isAnonymous && a.currentUser.email) ? String(a.currentUser.email).trim().toLowerCase() : '';
+      if (fbEmail) return DEFAULT_ADMIN_EMAILS.indexOf(fbEmail) > -1;
       var au = JSON.parse(localStorage.getItem('modivs_auth_user') || 'null');
-      if (au && (au.role === 'Admin' || au.roleKey === 'admin')) return true;
+      var auEmail = (au && au.email) ? String(au.email).trim().toLowerCase() : '';
+      if (auEmail) return DEFAULT_ADMIN_EMAILS.indexOf(auEmail) > -1;
+      var as = JSON.parse(localStorage.getItem('modivs_admin_session') || 'null');
+      var asEmail = (as && as.email) ? String(as.email).trim().toLowerCase() : '';
+      if (asEmail) return DEFAULT_ADMIN_EMAILS.indexOf(asEmail) > -1;
     } catch (e) { }
     return false;
   }

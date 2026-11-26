@@ -58,16 +58,11 @@
     }).then(function(){ applyCost(v); return v; });
   }
 
-  var wallets = {};                // email -> { coins, membership, ready }
+  var wallets = {};                // email -> { coins, membership, ready } (in-memory only, Firestore is source of truth)
   var watchers = {};               // email -> true
   var listeners = [];
 
-  try {
-    var raw = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
-    if(raw && typeof raw === 'object') Object.keys(raw).forEach(function(k){
-      wallets[k] = { coins: Number(raw[k].coins) || 0, membership: raw[k].membership || null, ready: false };
-    });
-  } catch(e){}
+  try { localStorage.removeItem(CACHE_KEY); } catch(e){}
 
   function clean(s){ return String(s || '').trim().toLowerCase(); }
   function docKey(em){ return clean(em).replace(/[\/\\#?]/g, '_'); }
@@ -86,13 +81,7 @@
     if(typeof v === 'string') return v;
     return new Date(v).toISOString();
   }
-  function persist(){
-    try {
-      var out = {};
-      Object.keys(wallets).forEach(function(k){ out[k] = { coins: wallets[k].coins, membership: wallets[k].membership }; });
-      localStorage.setItem(CACHE_KEY, JSON.stringify(out));
-    } catch(e){}
-  }
+  function persist(){}
   function emit(em){
     listeners.slice().forEach(function(fn){ try { fn(em); } catch(e){ console.error(e); } });
     try { window.dispatchEvent(new CustomEvent('modivs-wallet-change', { detail: { email: em } })); } catch(e){}
@@ -101,7 +90,6 @@
     em = clean(em);
     var w = wallets[em] || (wallets[em] = { coins: 0, membership: null, ready: false });
     Object.keys(patch).forEach(function(k){ w[k] = patch[k]; });
-    persist();
     emit(em);
   }
   function walletRef(em){ return db().collection('tutor_wallets').doc(docKey(em)); }
@@ -236,36 +224,15 @@
             description: description || (amount >= 0 ? 'Coins added' : 'Coins deducted'),
             createdAt: ts()
           }, extra));
-          return { balance: next, fallback: false };
+          return next;
         });
+      }).then(function(next){
+        setLocal(em, { coins: next, ready: true });
+        return { balance: next, fallback: false };
       }).catch(function(txErr){
         console.warn('Wallet transaction error:', txErr && txErr.message);
-        var cur = getCoins(em) || WELCOME_COINS;
-        var next = Math.max(0, cur + amount);
-        if(next < 0 && amount < 0) throw fail('insufficient_coins', 'Not enough coins.');
-        return Promise.all([
-          ref.set({ tutorEmail: em, coins: next, updatedAt: ts() }, { merge: true }),
-          txRef.set(Object.assign({
-            tutorEmail: em, amount: amount, balanceAfter: next,
-            type: amount >= 0 ? 'credit' : 'debit',
-            description: description || (amount >= 0 ? 'Coins added' : 'Coins deducted'),
-            createdAt: ts()
-          }, extra))
-        ]).then(function(){
-          setLocal(em, { coins: next, ready: true });
-          return { balance: next, fallback: false };
-        }).catch(function(writeErr){
-          console.warn('Wallet direct write failed (using local cache only):', writeErr && writeErr.message);
-          setLocal(em, { coins: next, ready: true });
-          return { balance: next, fallback: true, warning: (writeErr && writeErr.message) || (txErr && txErr.message) };
-        });
+        throw (txErr && txErr.reason) ? txErr : fail('db_write_failed', (txErr && txErr.message) || 'Failed to update wallet in database.');
       });
-    }).catch(function(err){
-      var cur = getCoins(em) || WELCOME_COINS;
-      var next = Math.max(0, cur + amount);
-      if(next < 0 && amount < 0) throw fail('insufficient_coins', 'Not enough coins.');
-      setLocal(em, { coins: next, ready: true });
-      return { balance: next, fallback: true, warning: err && err.message };
     });
   }
 

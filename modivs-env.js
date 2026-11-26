@@ -6,9 +6,9 @@
 (function(window){
   'use strict';
   window.__MODIVS_BUILD__ = {
-  "version": "mwxft2fk-mz1lo",
-  "buildTime": "2026-11-26T10:56:19.072Z",
-  "timestamp": 1795690579088
+  "version": "mwxgo4kt-v49fn",
+  "buildTime": "2026-11-26T11:20:28.195Z",
+  "timestamp": 1795692028205
 };
   window.__ENV__ = window.__ENV__ || {
   "FIREBASE_API_KEY": "AIzaSyB2I8iFDkcUZJBDBwkALHNeoIR3a9k-fcY",

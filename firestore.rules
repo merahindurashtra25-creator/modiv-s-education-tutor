@@ -9,21 +9,14 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Verified administrator check:
-    // Requires custom claim `admin == true` OR designated admin email.
+    // Verified administrator check: strictly restricted to the 3 designated admin emails.
     function isAdmin() {
-      return signedIn() && (
-        request.auth.token.admin == true ||
-        request.auth.token.role == 'admin' ||
-        request.auth.token.role == 'Admin' ||
-        (
-          request.auth.token.email != null && (
-            request.auth.token.email.lower() == 'happinessaggarwal@gmail.com' ||
-            request.auth.token.email.lower() == 'divyanshdhimanteam@gmail.com' ||
-            request.auth.token.email.lower() == 'luxmankumar628@gmail.com'
-          ) && (request.auth.token.email_verified == true || request.auth.token.email != null)
-        )
-      );
+      return signedIn() &&
+        request.auth.token.email != null && (
+          request.auth.token.email.lower() == 'happinessaggarwal@gmail.com' ||
+          request.auth.token.email.lower() == 'divyanshdhimanteam@gmail.com' ||
+          request.auth.token.email.lower() == 'luxmankumar628@gmail.com'
+        );
     }
 
     function isOwner(uid) {

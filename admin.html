@@ -17,14 +17,17 @@
     rel="stylesheet">
   <script>
     (function () {
-      var DEFAULT_ADMIN_EMAILS = ['happinessaggarwal@gmail.com', 'divyanshdhimanteam@gmail.com', 'luxmankumar628@gmail.com'];
-      var ADMIN_EMAILS = DEFAULT_ADMIN_EMAILS.concat((typeof window !== "undefined" && window.__ENV__ && window.__ENV__.MASTER_ADMIN_EMAILS) ? window.__ENV__.MASTER_ADMIN_EMAILS.split(",") : []).map(function(e){ return String(e || '').trim().toLowerCase(); }).filter(Boolean);
+      var ADMIN_EMAILS = ['happinessaggarwal@gmail.com', 'divyanshdhimanteam@gmail.com', 'luxmankumar628@gmail.com'];
       try {
         var s = JSON.parse(localStorage.getItem('modivs_admin_session') || 'null');
         var u = JSON.parse(localStorage.getItem('modivs_auth_user') || 'null');
-        var email = (s && s.email) || (u && u.email) || '';
-        var isAdmin = (s && s.isAdmin === true) || (u && (u.role === 'Admin' || u.roleKey === 'admin')) || (email && ADMIN_EMAILS.indexOf(String(email).toLowerCase()) !== -1);
+        var email = String((u && u.email) || (s && s.email) || '').trim().toLowerCase();
+        var isAdmin = Boolean(email && ADMIN_EMAILS.indexOf(email) !== -1 && (
+          (s && s.isAdmin === true && String(s.email || '').trim().toLowerCase() === email) ||
+          (u && (u.role === 'Admin' || u.roleKey === 'admin'))
+        ));
         if (!isAdmin) {
+          try { localStorage.removeItem('modivs_admin_session'); } catch (e) { }
           window.location.replace('/login#login');
         } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
           window.addEventListener('pageshow', function (e) {
@@ -1574,65 +1577,26 @@
           console.warn('Firebase init notice:', e);
         }
       }
-      var DEFAULT_ADMIN_EMAILS = ['happinessaggarwal@gmail.com', 'divyanshdhimanteam@gmail.com', 'luxmankumar628@gmail.com'];
-      var ADMIN_EMAILS = DEFAULT_ADMIN_EMAILS.concat((typeof window !== "undefined" && window.__ENV__ && window.__ENV__.MASTER_ADMIN_EMAILS) ? window.__ENV__.MASTER_ADMIN_EMAILS.split(",") : []).map(function(e){ return String(e || '').trim().toLowerCase(); }).filter(Boolean);
+      var ADMIN_EMAILS = ['happinessaggarwal@gmail.com', 'divyanshdhimanteam@gmail.com', 'luxmankumar628@gmail.com'];
       if (window.EducationBFirebase && window.EducationBFirebase.auth) {
         window.EducationBFirebase.auth.onAuthStateChanged(function (user) {
-          if (!user || user.isAnonymous) {
-            try {
-              var s = JSON.parse(localStorage.getItem('modivs_admin_session') || 'null');
-              var u = JSON.parse(localStorage.getItem('modivs_auth_user') || 'null');
-              var isAdm = (s && (s.isAdmin === true || (s.email && ADMIN_EMAILS.indexOf(String(s.email).toLowerCase()) > -1))) ||
-                          (u && (u.role === 'Admin' || u.roleKey === 'admin' || (u.email && ADMIN_EMAILS.indexOf(String(u.email).toLowerCase()) > -1)));
-              if (isAdm) {
-                return;
-              }
-            } catch (e) { }
+          var email = (user && !user.isAnonymous && user.email) ? String(user.email).trim().toLowerCase() : '';
+          var isEmailAdmin = Boolean(email && ADMIN_EMAILS.indexOf(email) > -1);
+          if (!isEmailAdmin) {
             if (!navigator.onLine) return;
             try { localStorage.removeItem('modivs_admin_session'); } catch (e) { }
             window.location.replace('/login#login');
             return;
           }
-          user.getIdTokenResult().then(function (idResult) {
-            var isClaimsAdmin = idResult.claims && idResult.claims.admin === true;
-            var email = user.email ? user.email.toLowerCase() : '';
-            var isEmailAdmin = ADMIN_EMAILS.indexOf(email) > -1;
-            var s = null;
-            try { s = JSON.parse(localStorage.getItem('modivs_admin_session') || 'null'); } catch(e){}
-            var u = null;
-            try { u = JSON.parse(localStorage.getItem('modivs_auth_user') || 'null'); } catch(e){}
-            var isSessionAdmin = (s && s.isAdmin === true) || (u && (u.role === 'Admin' || u.roleKey === 'admin'));
-            if (!isClaimsAdmin && !isEmailAdmin && !isSessionAdmin) {
-              try { localStorage.removeItem('modivs_admin_session'); } catch (e) { }
-              window.location.replace('/login#login');
-            } else {
-              try {
-                localStorage.removeItem('modivs_current_student');
-                localStorage.removeItem('modivs_student_req');
-                localStorage.removeItem('modivs_student_account');
-                localStorage.removeItem('modivs_student_form');
-                localStorage.removeItem('modivs_student_lead');
-                localStorage.setItem('modivs_admin_session', JSON.stringify({ email: email || (s && s.email) || '', isAdmin: true }));
-                localStorage.setItem('modivs_auth_user', JSON.stringify({ email: email || (u && u.email) || '', role: 'Admin', name: user.displayName || (u && u.name) || 'Admin', uid: user.uid }));
-              } catch (e) { }
-            }
-          }).catch(function () {
-            var email = user.email ? user.email.toLowerCase() : '';
-            var s = null; try { s = JSON.parse(localStorage.getItem('modivs_admin_session') || 'null'); } catch(e){}
-            var u = null; try { u = JSON.parse(localStorage.getItem('modivs_auth_user') || 'null'); } catch(e){}
-            var isSessionAdmin = (s && s.isAdmin === true) || (u && (u.role === 'Admin' || u.roleKey === 'admin'));
-            if (isSessionAdmin || (email && ADMIN_EMAILS.indexOf(email) > -1)) {
-              try {
-                localStorage.removeItem('modivs_current_student');
-                localStorage.removeItem('modivs_student_req');
-                localStorage.removeItem('modivs_student_account');
-                localStorage.removeItem('modivs_student_form');
-                localStorage.removeItem('modivs_student_lead');
-                localStorage.setItem('modivs_admin_session', JSON.stringify({ email: email || (s && s.email) || '', isAdmin: true }));
-                localStorage.setItem('modivs_auth_user', JSON.stringify({ email: email || (u && u.email) || '', role: 'Admin', name: user.displayName || (u && u.name) || 'Admin', uid: user.uid }));
-              } catch (e) { }
-            }
-          });
+          try {
+            localStorage.removeItem('modivs_current_student');
+            localStorage.removeItem('modivs_student_req');
+            localStorage.removeItem('modivs_student_account');
+            localStorage.removeItem('modivs_student_form');
+            localStorage.removeItem('modivs_student_lead');
+            localStorage.setItem('modivs_admin_session', JSON.stringify({ email: email, isAdmin: true }));
+            localStorage.setItem('modivs_auth_user', JSON.stringify({ email: email, role: 'Admin', name: user.displayName || 'Admin', uid: user.uid }));
+          } catch (e) { }
         });
       }
     })();
@@ -4383,72 +4347,44 @@
           var amt = prompt('Enter coins amount to credit to ' + x.name + ':', '50');
           if (!amt || isNaN(+amt) || +amt <= 0) return;
           var reason = prompt('Reason / audit note for credit:', 'Admin promotional adjustment') || 'Admin credit';
-          var applyLocalCredit = function(warnDb) {
-            var cur = (+x.coins || 0) + (+amt);
-            x.coins = cur;
-            if (window.ModivsWallet && typeof ModivsWallet.setLocal === 'function') {
-              ModivsWallet.setLocal(x.email, { coins: cur, ready: true });
-            }
-            logAction(x.id, x.name, 'Admin Credited Coins', '+' + amt + ' (' + reason + ')');
-            toast(warnDb ? ('⚠️ Saved locally only (DB sync failed): ' + amt + ' coins for ' + x.name) : ('Credited ' + amt + ' coins to ' + x.name));
-            detail();
-          };
-          var p = (window.ModivsWallet && typeof ModivsWallet.addCoins === 'function')
-            ? ModivsWallet.addCoins(x.email, +amt, 'Admin credit: ' + reason, { admin: true })
-            : (window.ModivsChat ? Promise.resolve(ModivsChat.addTutorCoins(x.email, +amt, 'Admin credit: ' + reason).promise) : null);
-          if (p) {
-            p.then(function (res) {
-              if (res && res.fallback) {
-                applyLocalCredit(true);
-              } else {
-                x.coins = (res && typeof res.balance === 'number') ? res.balance : ((+x.coins || 0) + (+amt));
-                saveTutorsDb();
-                logAction(x.id, x.name, 'Admin Credited Coins', '+' + amt + ' (' + reason + ')');
-                toast('Credited ' + amt + ' coins to ' + x.name);
-                detail();
-              }
-            }).catch(function () {
-              applyLocalCredit(true);
-            });
-          } else {
-            applyLocalCredit(false);
+          if (!window.ModivsWallet || typeof ModivsWallet.addCoins !== 'function') {
+            toast('⚠️ Wallet service unavailable.');
+            return;
           }
+          ModivsWallet.addCoins(x.email, +amt, 'Admin credit: ' + reason, { admin: true }).then(function (res) {
+            if (res && res.fallback) {
+              toast('⚠️ Database write failed. Please re-login as Admin.');
+              return;
+            }
+            x.coins = (res && typeof res.balance === 'number') ? res.balance : ((+x.coins || 0) + (+amt));
+            logAction(x.id, x.name, 'Admin Credited Coins', '+' + amt + ' (' + reason + ')');
+            toast('✓ Credited ' + amt + ' coins to ' + x.name + ' (DB updated)');
+            detail();
+          }).catch(function (err) {
+            toast('⚠️ Failed to send coins to database: ' + ((err && err.message) || 'Please re-login as Admin'));
+          });
         };
 
         coinCard.querySelector('#adminDebitCoins').onclick = function () {
           var amt = prompt('Enter coins amount to debit from ' + x.name + ':', '10');
           if (!amt || isNaN(+amt) || +amt <= 0) return;
           var reason = prompt('Reason / audit note for debit:', 'Admin deduction') || 'Admin debit';
-          var applyLocalDebit = function(warnDb) {
-            var cur = Math.max(0, (+x.coins || 0) - (+amt));
-            x.coins = cur;
-            if (window.ModivsWallet && typeof ModivsWallet.setLocal === 'function') {
-              ModivsWallet.setLocal(x.email, { coins: cur, ready: true });
-            }
-            logAction(x.id, x.name, 'Admin Debited Coins', '-' + amt + ' (' + reason + ')');
-            toast(warnDb ? ('⚠️ Saved locally only (DB sync failed): -' + amt + ' coins for ' + x.name) : ('Debited ' + amt + ' coins from ' + x.name));
-            detail();
-          };
-          var p = (window.ModivsWallet && typeof ModivsWallet.addCoins === 'function')
-            ? ModivsWallet.addCoins(x.email, -amt, 'Admin debit: ' + reason, { admin: true })
-            : (window.ModivsChat ? Promise.resolve(ModivsChat.addTutorCoins(x.email, -amt, 'Admin debit: ' + reason).promise) : null);
-          if (p) {
-            p.then(function (res) {
-              if (res && res.fallback) {
-                applyLocalDebit(true);
-              } else {
-                x.coins = (res && typeof res.balance === 'number') ? res.balance : Math.max(0, (+x.coins || 0) - (+amt));
-                saveTutorsDb();
-                logAction(x.id, x.name, 'Admin Debited Coins', '-' + amt + ' (' + reason + ')');
-                toast('Debited ' + amt + ' coins from ' + x.name);
-                detail();
-              }
-            }).catch(function () {
-              applyLocalDebit(true);
-            });
-          } else {
-            applyLocalDebit(false);
+          if (!window.ModivsWallet || typeof ModivsWallet.addCoins !== 'function') {
+            toast('⚠️ Wallet service unavailable.');
+            return;
           }
+          ModivsWallet.addCoins(x.email, -amt, 'Admin debit: ' + reason, { admin: true }).then(function (res) {
+            if (res && res.fallback) {
+              toast('⚠️ Database write failed. Please re-login as Admin.');
+              return;
+            }
+            x.coins = (res && typeof res.balance === 'number') ? res.balance : Math.max(0, (+x.coins || 0) - (+amt));
+            logAction(x.id, x.name, 'Admin Debited Coins', '-' + amt + ' (' + reason + ')');
+            toast('✓ Debited ' + amt + ' coins from ' + x.name + ' (DB updated)');
+            detail();
+          }).catch(function (err) {
+            toast('⚠️ Failed to debit coins in database: ' + ((err && err.message) || 'Please re-login as Admin'));
+          });
         };
 
         // Tutor Coin Transaction History Table

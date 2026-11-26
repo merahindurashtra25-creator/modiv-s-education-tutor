@@ -79,10 +79,7 @@ async function verifyAuth(req) {
     if (!decoded) return null;
 
     const email = normalizeEmail(decoded.email);
-    const isAdmin = Boolean(
-      decoded.admin === true ||
-      (email && MASTER_ADMIN_EMAILS.includes(email))
-    );
+    const isAdmin = Boolean(email && MASTER_ADMIN_EMAILS.includes(email));
 
     return {
       uid: decoded.uid,
