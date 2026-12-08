@@ -8,6 +8,6 @@
   "dependencies": {
     "firebase-admin": "12.7.0",
     "nodemailer": "^10.6.1",
-    "terser": "^5.51.2"
+    "terser": "^5.51.3"
   }
 }
