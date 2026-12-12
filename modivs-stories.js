@@ -10,7 +10,10 @@
   var KEY = 'modivs_story_videos';
   var DEFAULTS = [
     { id: 'v1', url: 'https://youtu.be/hAQ0uQuJ1tI', name: 'Modiv’s Testimonials', note: 'Watch the video' },
-    { id: 'v2', url: 'https://youtu.be/-cNWq_uc_JM', name: 'Modiv’s Testimonials', note: 'Watch the video' }
+    { id: 'v2', url: 'https://youtu.be/-cNWq_uc_JM', name: 'Modiv’s Testimonials', note: 'Watch the video' },
+    { id: 'v3', url: 'https://www.youtube.com/shorts/WikvFqHVGEs', name: 'Modiv’s Testimonials', note: 'Watch the video' },
+    { id: 'v4', url: 'https://www.youtube.com/shorts/Pn85A1bB7Kw', name: 'Modiv’s Testimonials', note: 'Watch the video' },
+    { id: 'v5', url: 'https://www.youtube.com/shorts/PVUrNncoEhU', name: 'Modiv’s Testimonials', note: 'Watch the video' }
   ];
 
   function copy(a){ return JSON.parse(JSON.stringify(a)); }
@@ -21,6 +24,7 @@
     var m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/i);
     return m ? m[1] : '';
   }
+  function isShort(u){ return /youtube(?:-nocookie)?\.com\/shorts\//i.test(String(u || '')); }
   function clean(list){
     return (Array.isArray(list) ? list : []).map(function(x, i){
       return { id: String(x.id || ('v' + Date.now().toString(36) + i)), url: String(x.url || '').trim(),
@@ -60,6 +64,8 @@
   w.ModivsStories = { ytId: ytId, defaults: function(){ return copy(DEFAULTS); }, cached: cached, load: load, save: save };
 
   /* ---------- home page rendering (only where #storiesBox exists) ---------- */
+  // The built bundle loads in <head>, before #storiesBox exists, so wait for the DOM before looking for it.
+  function boot(){
   var box = document.getElementById('storiesBox');
   if(!box) return;
   var list = cached();
@@ -70,9 +76,10 @@
     '#stories .st-tab{border:0;background:none;font:inherit;font-weight:700;font-size:.92rem;padding:9px 20px;border-radius:99px;cursor:pointer;color:var(--navy)}',
     '#stories .st-tab[aria-selected=true]{background:var(--navy);color:#fff}',
     '#stories .st-tab:focus-visible,#stories .st-play:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}',
-    '#stories .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}',
+    '#stories .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;align-items:start}',
     '#stories .st-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(26,32,53,.07)}',
     '#stories .st-vid{position:relative;aspect-ratio:16/9;background:linear-gradient(150deg,#1A2035,#2a3558);overflow:hidden}',
+    '#stories .st-card.vert .st-vid{aspect-ratio:9/16}',
     '#stories .st-vid img,#stories .st-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}',
     '#stories .st-play{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(26,32,53,.18);cursor:pointer;display:grid;place-items:center;padding:0;transition:background .2s}',
     '#stories .st-play:hover{background:rgba(26,32,53,.34)}',
@@ -100,7 +107,7 @@
 
   function card(s, i){
     var id = ytId(s.url);
-    return '<article class="st-card"><div class="st-vid" data-i="' + i + '">' + thumbMedia(id, i, s.name) + '</div>' +
+    return '<article class="st-card' + (isShort(s.url) ? ' vert' : '') + '"><div class="st-vid" data-i="' + i + '">' + thumbMedia(id, i, s.name) + '</div>' +
       ((s.name || s.note) ? '<div class="st-body">' + (s.name ? '<b>' + esc(s.name) + '</b>' : '') + (s.note ? '<p>' + esc(s.note) + '</p>' : '') +
       '<a class="st-ext" href="https://www.youtube.com/watch?v=' + esc(id) + '" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>' : '') + '</article>';
   }
@@ -156,4 +163,6 @@
       if(activeIndex == null) render();
     }
   });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(window);
