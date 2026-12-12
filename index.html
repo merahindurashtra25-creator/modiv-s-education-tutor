@@ -332,6 +332,141 @@ section .ht-h{max-width:100%}
 .ht-all svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.3}
 @media(max-width:1000px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.tgrid{grid-template-columns:minmax(0,1fr)}.ht-spark{display:none}}
+
+/* ===== premium homepage layer (v51): same palette, fonts and components, richer depth ===== */
+:root{--r:20px;--sh:0 10px 30px rgba(26,32,53,.08);--sh2:0 18px 42px rgba(26,32,53,.15)}
+.btn{transition:transform .15s ease,box-shadow .15s ease,background .15s ease,color .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.y:hover{box-shadow:0 8px 20px rgba(235,185,46,.4)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:76px 0 60px;background:radial-gradient(60% 80% at 6% 0%,rgba(235,185,46,.24),transparent 62%),radial-gradient(48% 60% at 100% 100%,rgba(26,32,53,.07),transparent 66%)}
+.hero::before{content:"";position:absolute;right:-130px;top:-130px;width:430px;height:430px;border-radius:50%;border:58px solid rgba(235,185,46,.14);pointer-events:none}
+.hero h1{letter-spacing:-.035em}
+.pill{box-shadow:0 4px 12px rgba(235,185,46,.35)}
+.hero .lead{font-size:1.1rem}
+.hero-art{position:relative;align-self:end}
+.hero-art .hero-girl{align-self:auto}
+.fb{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 13px 9px 9px;box-shadow:var(--sh2);font-weight:700;font-size:.82rem;line-height:1.25;animation:fbf 6s ease-in-out infinite}
+.fb i{flex:none;width:34px;height:34px;border-radius:10px;background:var(--yellow);color:var(--navy);display:grid;place-items:center}
+.fb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fb small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+.fb1{top:12%;left:0}.fb2{top:44%;right:0;animation-delay:-2s}.fb3{bottom:9%;left:0;animation-delay:-4s}
+@keyframes fbf{50%{transform:translateY(-7px)}}
+.hero-chips{display:none;flex-wrap:wrap;gap:8px;list-style:none;margin:20px 0 0;padding:0}
+.hero-chips li{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:.82rem;font-weight:700;box-shadow:0 3px 10px rgba(26,32,53,.06)}
+@media(max-width:1100px){.hero-art{display:none}.hero-chips{display:flex}}
+@media(max-width:768px){.hero{padding:40px 0 36px}}
+
+/* search panel (structure, ids and fields unchanged) */
+.panel{position:relative;overflow:hidden;border-radius:22px;padding:32px 28px 28px;border:1px solid rgba(235,185,46,.4);box-shadow:0 26px 56px rgba(26,32,53,.28)}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--yellow)}
+.panel h2{font-size:1.35rem;letter-spacing:-.01em}
+.panel label{font-size:.8rem;color:#e8eaf5}
+.panel select{border:1.5px solid transparent;padding:12px 14px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.panel select:hover{border-color:rgba(235,185,46,.7)}
+.panel select:focus{outline:0;border-color:var(--yellow);box-shadow:0 0 0 4px rgba(235,185,46,.3)}
+#btnSearchTutors{padding:13px 20px;font-size:1rem;font-weight:800;box-shadow:0 8px 20px rgba(235,185,46,.32)}
+#btnSearchTutors:hover{box-shadow:0 12px 26px rgba(235,185,46,.45)}
+
+/* stats */
+#stats{padding:0 0 56px}
+.pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pst{display:flex;align-items:center;gap:16px;min-width:0;padding:22px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.pst:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.pst i{flex:none;width:54px;height:54px;border-radius:16px;background:var(--navy);color:var(--yellow);display:grid;place-items:center}
+.pst svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pst b{display:block;font-size:1.9rem;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pst span{display:block;margin-top:2px;font-size:.86rem;color:var(--muted)}
+.pst a{font-weight:700;text-decoration:none}.pst a:hover{text-decoration:underline}
+@media(max-width:1000px){.pstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.pst{padding:14px;gap:10px}.pst i{width:42px;height:42px;border-radius:12px}.pst svg{width:21px;height:21px}.pst b{font-size:1.4rem}.pst span{font-size:.78rem}}
+
+/* featured tutor cards: richer depth + qualification and teaching mode */
+.htc{border-radius:var(--r);box-shadow:var(--sh);transition:transform .2s,box-shadow .2s,border-color .2s}
+.htc:hover{box-shadow:var(--sh2)}
+.htc-meta{display:grid;gap:4px}
+.htc-q{display:flex;align-items:center;gap:7px;margin:0;font-size:.82rem;font-weight:600;min-width:0}
+.htc-q svg{width:15px;height:15px;flex:none;stroke:var(--navy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.htc-q span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.htc-m{margin:0;font-size:.78rem;font-weight:600;color:var(--muted)}
+
+/* cities */
+#cities,#how{background:var(--card)}
+.cty.c1 img{object-position:84% 50%}.cty.c2 img{object-position:72% 50%}
+.cgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cty{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:360px;border-radius:var(--r);overflow:hidden;color:#fff;box-shadow:var(--sh);transition:box-shadow .25s,transform .25s}
+.cty:hover{box-shadow:var(--sh2);transform:translateY(-3px)}
+.cty img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.cty:hover img{transform:scale(1.05)}
+.cty::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(26,32,53,.93) 0%,rgba(26,32,53,.55) 46%,rgba(26,32,53,.04) 78%)}
+.cty .in{padding:24px}
+.cty h3{margin:0 0 6px;font-size:1.5rem;letter-spacing:-.01em}
+.cty p{margin:0 0 16px;color:#e6e9f5;font-size:.93rem}
+.cty .btn::after{content:"";position:absolute;inset:0;z-index:1}
+.cty .btn:focus-visible::after{outline:3px solid var(--yellow);outline-offset:-3px;border-radius:var(--r)}
+@media(max-width:900px){.cgrid3{grid-template-columns:minmax(0,1fr)}.cty{min-height:280px}}
+
+/* subjects */
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.sbj{display:flex;align-items:center;gap:14px;padding:16px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);text-decoration:none;font-weight:700;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s,background .2s,color .2s,border-color .2s}
+.sbj i{flex:none;width:52px;height:52px;border-radius:15px;background:var(--yellow);color:var(--navy);display:grid;place-items:center;transition:background .2s}
+.sbj svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sbj:hover,.sbj:focus-visible{background:var(--navy);color:var(--cream);border-color:var(--navy);transform:translateY(-3px);box-shadow:var(--sh2)}
+.sbj:hover i,.sbj:focus-visible i{background:var(--yellow)}
+.subj-more{display:flex;justify-content:center;margin-top:26px}
+@media(max-width:900px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.sbj{padding:12px;gap:10px;font-size:.9rem}.sbj i{width:42px;height:42px;border-radius:12px}.sbj svg{width:22px;height:22px}}
+
+/* how it works: connected steps */
+.step{position:relative;padding:24px;border-radius:var(--r);box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.step:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.step::before{width:44px;height:44px;font-size:1.1rem;box-shadow:0 0 0 6px #fdf0cc}
+.step h3{font-size:1.12rem}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1000px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.step:not(:last-child)::after{content:"";position:absolute;top:46px;left:80px;right:-22px;border-top:2px dashed var(--yellow)}}
+
+/* why choose Modiv's */
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.fcard{padding:26px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.fcard:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.fcard i{width:52px;height:52px;border-radius:15px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;margin-bottom:16px}
+.fcard svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fcard h3{margin:0 0 6px;font-size:1.15rem}
+.fcard p{margin:0;color:var(--muted);font-size:.94rem}
+#whyonline{padding-top:8px}
+.tsw.empty .tsb{display:none}
+@media(max-width:1000px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* reviews */
+.rev{position:relative;padding:26px;border-radius:var(--r);box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.rev:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.rev::before{content:"\201C";position:absolute;right:20px;top:8px;font:700 4.4rem/1 Georgia,serif;color:var(--yellow);opacity:.5;pointer-events:none}
+.rev-empty{flex:1 0 100%;text-align:center;padding:36px 20px;background:var(--cream);border:1.5px dashed var(--line);border-radius:var(--r);color:var(--muted)}
+.rev-empty h3{margin:0 0 6px;color:var(--navy)}.rev-empty p{margin:0 0 14px}
+
+/* closing call to action */
+#cta{padding:24px 0 72px;background:var(--cream)}
+.cta-b{position:relative;overflow:hidden;text-align:center;padding:60px 28px;border-radius:28px;background:var(--navy);color:var(--cream);box-shadow:var(--sh2)}
+.cta-b::before,.cta-b::after{content:"";position:absolute;border-radius:50%;background:rgba(235,185,46,.18);pointer-events:none}
+.cta-b::before{left:-90px;top:-110px;width:330px;height:330px}
+.cta-b::after{right:-70px;bottom:-130px;width:290px;height:290px;background:rgba(235,185,46,.11)}
+.cta-b>*{position:relative;z-index:1}
+.cta-b h2{margin:0 0 10px;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.025em;font-weight:800;line-height:1.1}
+.cta-b p{margin:0 auto 28px;max-width:520px;color:#c9cde0}
+.cta-b .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.cta-b .btn{padding:14px 28px;font-size:1rem;font-weight:800}
+.cta-b .btn.o{color:var(--cream);border-color:var(--cream)}
+.cta-b .btn.o:hover{background:var(--cream);color:var(--navy)}
+@media(max-width:560px){.cta-b{padding:44px 20px;border-radius:22px}}
+
+/* entrance reveal (added by script, so content is always visible without JS) */
+.rv{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.fb{animation:none}.cty img,.cty,.pst,.sbj,.fcard,.step,.rev,.htc{transition:none}.cty:hover img{transform:none}}
 </style>
 <script src="modivs-slug.js"></script>
 <script src="modivs-blogs.js"></script>
@@ -389,9 +524,15 @@ section .ht-h{max-width:100%}
      <a class="btn" id="heroBecomeTutor" href="modivs-become-tutor.html">Become a Modivian Tutor</a>
      <a class="btn o" id="heroFindTutor" href="modivs-find-tutor.html">Find a Modivian Tutor</a>
     </div>
+    <ul class="hero-chips" aria-label="Why families choose Modiv’s"><li>✓ Verified tutors</li><li>✓ Free demo class</li><li>★ 4.8/5 average rating</li></ul>
     <img class="hero-photo" src="hero-girl.jpg" alt="A smiling student learning online with a laptop" style="margin-top:22px">
    </div>
-   <img class="hero-girl" src="hero-girl.jpg" alt="A smiling student learning online with a laptop">
+   <div class="hero-art">
+    <img class="hero-girl" src="hero-girl.jpg" width="1280" height="853" fetchpriority="high" alt="A smiling student learning online with a laptop">
+    <div class="fb fb1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 2.2 3.2-.3.9 3.1 2.7 1.8-1.3 3 1.3 3-2.7 1.8-.9 3.1-3.2-.3L12 21l-2.4-2.2-3.2.3-.9-3.1L2.8 14l1.3-3-1.3-3 2.7-1.8.9-3.1 3.2.3z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg></i><span>Verified tutors<small>Profiles reviewed by our team</small></span></div>
+    <div class="fb fb2"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.5v5l4.2-2.5zM8 21h8"/></svg></i><span>Free demo class<small>Try before you commit</small></span></div>
+    <div class="fb fb3"><i><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.8-5.3 2.8 1.1-5.9L3.5 9.7l5.9-.8z"/></svg></i><span>4.8/5 average rating<small>From students and parents</small></span></div>
+   </div>
    <form class="panel" id="find" aria-label="Let’s hire an expert">
     <h2>Let’s hire an expert</h2><p>Tell us what you need to get started.</p>
     <label for="qs">Subject</label>
@@ -407,23 +548,13 @@ section .ht-h{max-width:100%}
   </div>
  </div>
 
- <section class="qb" id="subjects" aria-label="Popular subjects">
+ <section id="stats" aria-label="Modiv’s Education at a glance">
   <div class="wrap">
-   <div class="qb-stats" id="qbStats">
-    <div class="qb-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 2.2 3.2-.3.9 3.1 2.7 1.8-1.3 3 1.3 3-2.7 1.8-.9 3.1-3.2-.3L12 21l-2.4-2.2-3.2.3-.9-3.1L2.8 14l1.3-3-1.3-3 2.7-1.8.9-3.1 3.2.3z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg><div><b>2K+</b><span>Verified Tutors</span></div></div>
-    <div class="qb-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.8.8 3 2.5 3 4.7"/></svg><div><b>50K+</b><span>Happy Students</span></div></div>
-    <div class="qb-stat"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.8-5.3 2.8 1.1-5.9L3.5 9.7l5.9-.8z"/></svg><div><b>4.8/5</b><span>Average Rating</span></div></div>
-    <div class="qb-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>Cities</b><span><a href="modivs-tutors-chandigarh.html">Chandigarh</a> | <a href="modivs-tutors-mohali.html">Mohali</a> | <a href="modivs-tutors-panchkula.html">Panchkula</a></span></div></div>
-   </div>
-   <div class="qb-tiles">
-    <a class="qb-tile" href="modivs-tutors.html?subjects=Mathematics"><span class="qb-ic" style="background:#e8f0fe;color:#2563eb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><span>Maths</span></a>
-    <a class="qb-tile" href="modivs-tutors.html?subjects=Science,Physics,Chemistry,Biology,Environmental%20Science"><span class="qb-ic" style="background:#fdeaea;color:#e5484d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M8 15h8"/></svg></span><span>Science</span></a>
-    <a class="qb-tile" href="modivs-tutors.html?subjects=English"><span class="qb-ic" style="background:#e8eefb;color:#2f5fd0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span><span>English</span></a>
-    <a class="qb-tile" href="modivs-tutors.html?subjects=Social%20Science,History,Geography,Political%20Science,Economics"><span class="qb-ic" style="background:#f1eafd;color:#7c3aed"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><span>Social Science</span></a>
-    <a class="qb-tile" href="modivs-tutors.html?subjects=Computer%20Science,Computer%20Basics,Coding%20/%20Programming,Informatics%20Practices"><span class="qb-ic" style="background:#e3f5f3;color:#0d9488"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span>Computer</span></a>
-    <a class="qb-tile" href="modivs-tutors.html?subjects=Hindi,Punjabi,Spoken%20English,French,German,Spanish,Japanese,Korean,Chinese%20(Mandarin),Arabic,IELTS"><span class="qb-ic" style="background:#e6f5ea;color:#16a34a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M12 5c0 3-3 7-7 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg></span><span>Languages</span></a>
-    <a class="qb-tile" href="modivs-tutors.html?subjects=Commerce,Accountancy,Business%20Studies,Economics"><span class="qb-ic" style="background:#fef3dc;color:#f59e0b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span>Commerce</span></a>
-    <a class="qb-tile" href="modivs-tutors.html"><span class="qb-ic" style="background:#e8f0fe;color:#2563eb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><span>All Subjects</span></a>
+   <div class="pstats" id="qbStats">
+    <div class="pst"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 2.2 3.2-.3.9 3.1 2.7 1.8-1.3 3 1.3 3-2.7 1.8-.9 3.1-3.2-.3L12 21l-2.4-2.2-3.2.3-.9-3.1L2.8 14l1.3-3-1.3-3 2.7-1.8.9-3.1 3.2.3z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg></i><div><b data-count="2" data-suf="K+">2K+</b><span>Verified Tutors</span></div></div>
+    <div class="pst"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.8.8 3 2.5 3 4.7"/></svg></i><div><b data-count="50" data-suf="K+">50K+</b><span>Happy Students</span></div></div>
+    <div class="pst"><i><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.8-5.3 2.8 1.1-5.9L3.5 9.7l5.9-.8z"/></svg></i><div><b data-count="4.8" data-dec="1" data-suf="/5">4.8/5</b><span>Average Rating</span></div></div>
+    <div class="pst"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></i><div><b data-count="3">3</b><span>Cities: <a href="modivs-tutors-chandigarh.html">Chandigarh</a>, <a href="modivs-tutors-mohali.html">Mohali</a>, <a href="modivs-tutors-panchkula.html">Panchkula</a></span></div></div>
    </div>
   </div>
  </section>
@@ -442,21 +573,66 @@ section .ht-h{max-width:100%}
  </section>
 
 
+ <section id="cities">
+  <div class="wrap">
+   <div class="ht-head"><h2 class="t ht-h">Explore tutors in your <span class="ht-u">city</span><svg class="ht-spark" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 14L2 9M14 8l1-6M21 13l6-4"/></svg></h2></div>
+   <p class="s" style="text-align:center">Home and online tutors across the tricity, with a page for each city.</p>
+   <div class="cgrid3">
+    <article class="cty c1"><img src="city-chandigarh.jpg" width="900" height="506" loading="lazy" decoding="async" alt="Chandigarh cityscape"><div class="in"><h3>Chandigarh</h3><p>Verified home and online tutors across the sectors of Chandigarh.</p><a class="btn y" href="modivs-tutors-chandigarh.html" aria-label="Explore tutors in Chandigarh">Explore Tutors</a></div></article>
+    <article class="cty c2"><img src="city-mohali.jpg" width="900" height="506" loading="lazy" decoding="async" alt="Mohali cityscape"><div class="in"><h3>Mohali</h3><p>Find verified tutors for school subjects and exams in Mohali.</p><a class="btn y" href="modivs-tutors-mohali.html" aria-label="Explore tutors in Mohali">Explore Tutors</a></div></article>
+    <article class="cty"><img src="city-panchkula.jpg" width="900" height="506" loading="lazy" decoding="async" alt="Panchkula cityscape"><div class="in"><h3>Panchkula</h3><p>Browse verified tutors for home tuition and online classes in Panchkula.</p><a class="btn y" href="modivs-tutors-panchkula.html" aria-label="Explore tutors in Panchkula">Explore Tutors</a></div></article>
+   </div>
+  </div>
+ </section>
+
+ <section id="subjects" aria-label="Explore subjects" style="background:var(--cream)">
+  <div class="wrap">
+   <div class="ht-head"><h2 class="t ht-h">Explore <span class="ht-u">subjects</span><svg class="ht-spark" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 14L2 9M14 8l1-6M21 13l6-4"/></svg></h2></div>
+   <p class="s" style="text-align:center">Pick a subject to see the verified tutors who teach it.</p>
+   <div class="sgrid">
+    <a class="sbj" href="modivs-tutors.html?subjects=Mathematics"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></i><span>Mathematics</span></a>
+    <a class="sbj" href="modivs-tutors.html?subjects=Science"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M8 15h8"/></svg></i><span>Science</span></a>
+    <a class="sbj" href="modivs-tutors.html?subjects=Physics"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/></svg></i><span>Physics</span></a>
+    <a class="sbj" href="modivs-tutors.html?subjects=Chemistry"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8.2 8.3l2.6 6.4M15.8 8.3l-2.6 6.4M8.5 7h7"/></svg></i><span>Chemistry</span></a>
+    <a class="sbj" href="modivs-tutors.html?subjects=Biology"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19l8-8"/></svg></i><span>Biology</span></a>
+    <a class="sbj" href="modivs-tutors.html?subjects=English"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></i><span>English</span></a>
+    <a class="sbj" href="modivs-tutors.html?subjects=Computer%20Science,Computer%20Basics,Coding%20/%20Programming,Informatics%20Practices"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></i><span>Computer Science</span></a>
+    <a class="sbj" href="modivs-tutors.html?subjects=Commerce,Accountancy,Business%20Studies,Economics"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></i><span>Commerce</span></a>
+   </div>
+   <div class="subj-more"><a class="btn o" href="modivs-tutors.html">View all subjects</a></div>
+  </div>
+ </section>
+
  <section id="how">
   <div class="wrap">
    <div class="ht-head"><h2 class="t ht-h">How it <span class="ht-u">works</span><svg class="ht-spark" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 14L2 9M14 8l1-6M21 13l6-4"/></svg></h2></div><p class="s" id="howSub">Four steps from sign up to first class.</p>
    <div class="steps" id="howSteps">
-    <div class="step"><h3>Register</h3><p>Create a parent, student or tutor account.</p></div>
-    <div class="step"><h3>Share needs</h3><p>Choose subjects, online/offline mode, 1-on-1 or group tuitions, and budget.</p></div>
-    <div class="step"><h3>Pick a tutor</h3><p>Compare verified profiles and send a request.</p></div>
-    <div class="step"><h3>Start learning</h3><p>Book a demo class and set your weekly schedule.</p></div>
+    <div class="step"><h3>Register</h3><p>Create your parent or student account. It is free.</p></div>
+    <div class="step"><h3>Find Your Tutor</h3><p>Search by subject, level, fee and teaching mode, then compare verified profiles.</p></div>
+    <div class="step"><h3>Book a Free Demo</h3><p>Send a request and ask for a demo class before you commit.</p></div>
+    <div class="step"><h3>Start Learning</h3><p>Fix your weekly schedule and begin, online or at home.</p></div>
    </div>
    <p style="text-align:center;margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn y" id="btnStuGuide" aria-pressed="true">Student guide</button><button type="button" class="btn o" id="btnTutGuide" aria-pressed="false">Tutor guide</button></p>
   </div>
  </section>
 
 
- <section id="why">
+ <section id="whymodivs">
+  <div class="wrap">
+   <div class="ht-head"><h2 class="t ht-h">Why choose Modiv’s <span class="ht-u">Education</span>?<svg class="ht-spark" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 14L2 9M14 8l1-6M21 13l6-4"/></svg></h2></div>
+   <p class="s" style="text-align:center">Everything you need to find a tutor you trust and start learning with confidence.</p>
+   <div class="fgrid">
+    <div class="fcard"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 2.2 3.2-.3.9 3.1 2.7 1.8-1.3 3 1.3 3-2.7 1.8-.9 3.1-3.2-.3L12 21l-2.4-2.2-3.2.3-.9-3.1L2.8 14l1.3-3-1.3-3 2.7-1.8.9-3.1 3.2.3z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg></i><h3>Verified tutors</h3><p>Every profile is reviewed by our team, and only approved profiles are shown.</p></div>
+    <div class="fcard"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.5v5l4.2-2.5zM8 21h8"/></svg></i><h3>Free demo classes</h3><p>Try a class before you commit. Each tutor’s trial terms are on their profile.</p></div>
+    <div class="fcard"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></i><h3>Personalized learning</h3><p>Choose 1-on-1 attention or small group batches to suit the learner.</p></div>
+    <div class="fcard"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i><h3>Online and home tuition</h3><p>Learn online, at your home or at the tutor’s place, whichever works best.</p></div>
+    <div class="fcard"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><h3>Flexible learning options</h3><p>Set your own timings and budget, and switch tutors or modes any time.</p></div>
+    <div class="fcard"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></i><h3>Easy tutor discovery</h3><p>Filter by subject, level, fee and mode, then send a request in minutes.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="whyonline">
   <div class="wrap">
    <div class="ht-head"><h2 class="t ht-h">Why choose online or <span class="ht-u">home</span> tuition?<svg class="ht-spark" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 14L2 9M14 8l1-6M21 13l6-4"/></svg></h2></div><p class="s">Both work well. Pick the one that fits your child, your schedule and your area.</p>
    <div class="why">
@@ -580,6 +756,15 @@ section .ht-h{max-width:100%}
    </div>
   </div>
  </section>
+ <section id="cta" aria-label="Get started">
+  <div class="wrap">
+   <div class="cta-b">
+    <h2>Your Learning Journey Starts Here!</h2>
+    <p>Find a verified tutor for your next class, or share what you know with students who are looking for you.</p>
+    <div class="row"><a class="btn y" href="modivs-find-tutor.html">Find a Tutor</a><a class="btn o" href="modivs-become-tutor.html">Become a Tutor</a></div>
+   </div>
+  </div>
+ </section>
 </main>
 
 <footer class="mv-foot v2">
@@ -661,6 +846,12 @@ section .ht-h{max-width:100%}
     (function(){var HB={trusted:'🛡️ Trusted Tutor',demand:'🔥 Highly Demanded',top:'🏆 Top Rated',pro:'🎓 Experienced Pro',rising:'🌟 Rising Star',exam:'🎯 Exam Specialist'},ks=Array.isArray(t.adminBadges)?t.adminBadges:[],w=el('div','htc-tbs');(function(){var OVN={free:'Free',bronze:'Bronze',silver:'Silver',gold:'Gold',platinum:'Platinum'},tr=OVN[String(t.badgeOverride||'').toLowerCase()]||'',tt=String(t.membershipTier||''),un=t.membershipUntil?new Date(t.membershipUntil).getTime():0;if(!tr&&tt&&un>Date.now())tr=tt;if(!tr)tr=t.tutorType==='premium'?'Bronze':(t.tutorType==='free'?'Free':'');if(!tr)return;var C={free:['#eef1f6','#3b4660','#d3d9e6'],bronze:['#f7e6d6','#8a4b14','#e6c3a0'],silver:['#eceff3','#4a5568','#cbd2dc'],gold:['#fff1c2','#8a6100','#efd070'],platinum:['#e9e6fb','#4b3aa8','#cfc8f3']}[tr.toLowerCase()];var sp=el('span','htc-tb',tr==='Free'?'🆓 Free Tutor':'👑 '+tr+' Member');sp.style.cssText='background:'+C[0]+';color:'+C[1]+';border-color:'+C[2]+';font-weight:800';w.appendChild(sp)})();ks.forEach(function(k){w.appendChild(el('span','htc-tb',HB[k]||String(k)))});if(t.customBadge)w.appendChild(el('span','htc-tb','✨ '+t.customBadge));if(w.childNodes.length)inf.appendChild(w)})();
     inf.appendChild(el('p','htc-d',t.headline||t.bio||''));top.appendChild(inf);c.appendChild(top);
     var tg=el('div','htc-tags');(t.subs||[]).slice(0,3).forEach(function(x){var sp=el('span');sp.innerHTML=hs(subIc(x));sp.appendChild(document.createTextNode(x));tg.appendChild(sp)});c.appendChild(tg);
+    (function(){var ql=String(t.qual||'').trim(),md=[].concat(t.modes||[],t.mode||[]).join(' | ').toLowerCase(),ms=[];
+     if(/online/.test(md))ms.push('Online');if(/student|home/.test(md))ms.push('Home tuition');if(/tutor.?s? (place|home)|at tutor/.test(md))ms.push('Tutor’s place');
+     if(!ql&&!ms.length)return;var mt=el('div','htc-meta');
+     if(ql){var q=el('p','htc-q');q.innerHTML=hs('cap')+'<span></span>';q.lastChild.textContent=ql;q.title=ql;mt.appendChild(q)}
+     if(ms.length)mt.appendChild(el('p','htc-m','Teaching mode: '+ms.join(' · ')));
+     c.appendChild(mt)})();
     var fx=el('div','htc-facts');[['cap','Classes',clsRange(t)],['pin','City',t.city||'Online'],['brief','Experience',+t.years>0?t.years+'+ Years':'Fresher']].forEach(function(f){var d=el('div','htc-f');d.innerHTML=hs(f[0]);var w=el('div');w.appendChild(el('small','',f[1]));w.appendChild(el('b','',f[2]));d.appendChild(w);fx.appendChild(d)});c.appendChild(fx);
     var fe=el('div','htc-fee','₹'+(t.fee||'—'));fe.appendChild(el('small','','/hr'));c.appendChild(fe);
     var bt=el('div','htc-btns'),vp=el('a','btn o','View Profile');vp.href='modivs-tutors.html#tutor='+encodeURIComponent(String(t.id||t.email||t.name));bt.appendChild(vp);
@@ -703,20 +894,11 @@ section .ht-h{max-width:100%}
  (function(){
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
-  // REVIEWS: SAMPLE TEXT. Replace names and wording with real feedback you have permission to publish before going live.
-  var REVIEWS=[
-   {name:'Aarav Sharma',role:'Class 10 student',place:'Ludhiana',stars:5,text:'Maths used to scare me. My tutor breaks every chapter into small steps, and I scored 92 in my pre-boards. The demo class made it an easy choice.'},
-   {name:'Priya Verma',role:'Parent of a Class 6 student',place:'Chandigarh',stars:5,text:'We chose home tuition and the tutor reaches on time every day. She explains patiently and sends a short progress update every week.'},
-   {name:'Harpreet Kaur',role:'Class 12 student',place:'Online',stars:5,text:'Online Physics classes fit around my school hours. The tutor shares the screen and notes, so revision before JEE is much easier.'},
-   {name:'Rajesh Malhotra',role:'Parent of a Class 4 student',place:'Mohali',stars:5,text:'Verified profiles gave us confidence. We compared three tutors and picked one within two days.'},
-   {name:'Simran Gill',role:'B.Com student',place:'Online',stars:4,text:'Good for exam prep. I could choose a tutor by fee and availability, and change the timing when my college schedule changed.'},
-   {name:'Neha Arora',role:'Parent of a Class 8 student',place:'Patiala',stars:5,text:'English and Hindi tuition at home has improved her reading and confidence. The Modiv’s team replied quickly when we needed help.'},
-   {name:'Gurpreet Singh',role:'Class 9 student',place:'Jalandhar',stars:5,text:'Science feels easy now. My tutor uses simple examples and gives me practice questions after every class.'},
-   {name:'Kavita Bansal',role:'Parent of a Class 11 student',place:'Panchkula',stars:5,text:'Chemistry was my daughter’s weak point. In three months her confidence and test marks have both gone up.'}
-  ];
   var rb=document.getElementById('revs');
   function drawReviews(list){
-   if(!rb)return;rb.innerHTML='';rb.scrollLeft=0;
+   if(!rb)return;rb.innerHTML='';rb.scrollLeft=0;if(rb.parentNode)rb.parentNode.classList.toggle('empty',!list||!list.length);
+   if(!list||!list.length){var e=el('div','rev-empty');e.appendChild(el('h3','','Reviews from our families will appear here'));e.appendChild(el('p','','Learning with a Modiv’s tutor? Tell others about your experience.'));
+    var a=el('a','btn o','Watch Modiv’s testimonials');a.href='modivs-videos.html';e.appendChild(a);rb.appendChild(e);return}
    list.forEach(function(r){
     var f=el('figure','rev');
     f.appendChild(el('div','st','★★★★★'.slice(0,r.stars)+'☆☆☆☆☆'.slice(0,5-r.stars)));
@@ -727,9 +909,9 @@ section .ht-h{max-width:100%}
     c.appendChild(av);c.appendChild(w);f.appendChild(c);rb.appendChild(f);
    });
   }
-  /* sample reviews show only until the admin has approved real ones (admin: Reviews tab) */
-  drawReviews(REVIEWS);
-  if(window.ModivsReviews)ModivsReviews.listApproved(60).then(function(l){if(l.length)drawReviews(l)},function(){});
+  /* only reviews approved by the admin are shown (admin: Reviews tab) */
+  if(rb){if(rb.parentNode)rb.parentNode.classList.add('empty');var ld=el('div','rev-empty');ld.appendChild(el('p','','Loading reviews…'));rb.appendChild(ld)}
+  if(window.ModivsReviews)ModivsReviews.listApproved(60).then(drawReviews,function(){drawReviews([])});else drawReviews([]);
 
   /* auto-scroll the reviews row, same behaviour as the tutors row */
   (function(){
@@ -873,10 +1055,10 @@ section .ht-h{max-width:100%}
 (function(){
  var G={
   s:{sub:"Four steps from sign up to first class.",steps:[
-   ["Register","Create a parent, student or tutor account."],
-   ["Share needs","Choose subjects, online/offline mode, 1-on-1 or group tuitions, and budget."],
-   ["Pick a tutor","Compare verified profiles and send a request."],
-   ["Start learning","Book a demo class and set your weekly schedule."]]},
+   ["Register","Create your parent or student account. It is free."],
+   ["Find Your Tutor","Search by subject, level, fee and teaching mode, then compare verified profiles."],
+   ["Book a Free Demo","Send a request and ask for a demo class before you commit."],
+   ["Start Learning","Fix your weekly schedule and begin, online or at home."]]},
   t:{sub:"Four steps from sign up to your first student.",steps:[
    ["Register","Create your tutor account with your name, email and a password."],
    ["Build your profile","Add qualifications, subjects, fees, teaching modes and a clear photo."],
@@ -923,6 +1105,23 @@ section .ht-h{max-width:100%}
  },function(){
   box.innerHTML='<div class="bempty"><p style="margin:0">Blogs could not be loaded right now. <a href="modivs-blogs.html">Open the blogs page</a>.</p></div>';
  });
+})();
+</script>
+<script>
+/* homepage polish: stat counters and a light entrance reveal (both skipped for reduced-motion) */
+(function(){
+ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce||!('IntersectionObserver' in window))return;
+ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;io.unobserve(x.target);x.target.classList.add('in')})},{rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('.ht-head,.pstats,.cgrid3,.sgrid,.fgrid,.why,.cta-b').forEach(function(e){
+  if(e.getBoundingClientRect().top<innerHeight)return;e.classList.add('rv');io.observe(e)});
+ var co=new IntersectionObserver(function(es){es.forEach(function(x){
+  if(!x.isIntersecting)return;co.unobserve(x.target);
+  var e=x.target,to=parseFloat(e.getAttribute('data-count')),dec=+e.getAttribute('data-dec')||0,suf=e.getAttribute('data-suf')||'',t0=null;
+  (function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1200);e.textContent=(to*(1-Math.pow(1-p,3))).toFixed(dec)+suf;if(p<1)requestAnimationFrame(f)})(performance.now());
+ })},{threshold:.5});
+ document.querySelectorAll('[data-count]').forEach(function(e){
+  var dec=+e.getAttribute('data-dec')||0;e.textContent=(0).toFixed(dec)+(e.getAttribute('data-suf')||'');co.observe(e)});
 })();
 </script>
 <script src="modivs-social.js" defer></script>
