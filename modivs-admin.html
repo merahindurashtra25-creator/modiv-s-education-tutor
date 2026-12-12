@@ -5,6 +5,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script src="modivs-env.js"></script>
   <script src="firebase-config.js"></script>
   <link rel="icon" type="image/png" href="favicon.png">
@@ -3462,7 +3463,7 @@
           ]],
           ['Content', [
             { key: 'shop', label: 'Shop Items', n: cmsShop.length, icon: 'bag' },
-            { key: 'videos', label: 'Videos', n: cmsVids.length, icon: 'video' },
+            { key: 'videos', label: 'Testimonials', n: cmsVids.length, icon: 'video' },
             { key: 'blogs', label: 'Blogs', n: cmsBlogs ? cmsBlogs.length : '', icon: 'pen' },
             { key: 'reviews', label: 'Reviews', n: cmsRevs ? (pendRevs ? pendRevs + ' new' : cmsRevs.length) : '', icon: 'star' }
           ]],
@@ -5079,44 +5080,118 @@
         });
       }
       function renderVideoCms(box) {
-        var S = window.ModivsStories, list = cmsVids || [];
+        var S = window.ModivsStories, list = cmsVids || [], uploading = 0;
         if (!S) { box.innerHTML = '<section class="box"><p class="cms-err">The videos module did not load.</p></section>'; return; }
+        if (!$('vdCss')) {
+          var st = document.createElement('style'); st.id = 'vdCss';
+          st.textContent = '.vd-frames{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}' +
+            '.vd-fr{border:2px solid #d8dbe6;border-radius:10px;background:#fff;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:.72rem;font-weight:700;color:inherit}' +
+            '.vd-fr img{width:96px;height:54px;object-fit:cover;border-radius:6px;background:#1A2035;display:block}' +
+            '.vd-fr.on{border-color:#F5B800;box-shadow:0 0 0 2px rgba(245,184,0,.35)}' +
+            '.vd-photo{max-width:220px;max-height:160px;border-radius:10px;border:1px solid #d8dbe6;display:block;margin:6px 0}' +
+            '.vd-up{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.vd-up input[type=text],.vd-up input:not([type]){flex:1;min-width:200px}' +
+            '.vd-bad{color:#b3261e}';
+          document.head.appendChild(st);
+        }
+        function formHtml(p, v) {
+          v = v || {};
+          var type = v.type === 'image' ? 'image' : 'youtube', cv = v.cover || '';
+          return fld(p + 'Typ', 'Testimonial type', '<select id="' + p + 'Typ"><option value="youtube"' + (type === 'youtube' ? ' selected' : '') + '>YouTube video</option><option value="image"' + (type === 'image' ? ' selected' : '') + '>Photo / keyframe only (no video)</option></select>') +
+            '<div id="' + p + 'YtBox"' + (type === 'image' ? ' hidden' : '') + '><div class="cms-2">' +
+            fld(p + 'Url', 'YouTube link', '<input id="' + p + 'Url" value="' + escH(v.url || '') + '" placeholder="https://youtu.be/…" inputmode="url">', 'Any normal YouTube link works (watch, youtu.be or shorts). The video must allow embedding on YouTube.') +
+            fld(p + 'Start', 'Start at <small>(optional)</small>', '<input id="' + p + 'Start" value="' + escH(S.fmtStart(v.start)) + '" placeholder="e.g. 1:30 or 90">', 'Plays from this time. Leave empty to start from the beginning.') + '</div></div>' +
+            '<div class="cms-2">' + fld(p + 'Name', 'Name / title <small>(optional)</small>', '<input id="' + p + 'Name" maxlength="100" value="' + escH(v.name || '') + '" placeholder="e.g. Priya, parent of a Class 10 student">') +
+            fld(p + 'Note', 'Short line / quote <small>(optional)</small>', '<input id="' + p + 'Note" maxlength="160" value="' + escH(v.note || '') + '" placeholder="e.g. Her marks improved in two months">') + '</div>' +
+            '<div><label>Keyframe <small>(the picture shown before the video plays)</small></label><div class="vd-frames" id="' + p + 'Frames"></div>' +
+            '<div class="vd-up"><input type="file" id="' + p + 'File" accept="image/jpeg,image/png,image/webp" aria-label="Upload a keyframe image">' +
+            '<input id="' + p + 'Cover" placeholder="…or paste an image link (https://…)" value="' + escH(/^https:/.test(cv) ? cv : '') + '"></div>' +
+            '<div class="cms-hint" id="' + p + 'Hint"></div></div>' +
+            '<input type="hidden" id="' + p + 'Pick" value="' + escH(/^hq[123]$/.test(cv) ? cv : '') + '">';
+        }
+        function hint(p, t, bad) { var h = $(p + 'Hint'); if (h) { h.textContent = t; h.className = 'cms-hint' + (bad ? ' vd-bad' : ''); } }
+        function frames(p) {
+          var type = $(p + 'Typ').value, id = S.ytId($(p + 'Url').value), pick = $(p + 'Pick').value, custom = $(p + 'Cover').value.trim(), out = '', fb = $(p + 'Frames');
+          if (type === 'image') {
+            fb.innerHTML = '';
+            fb.insertAdjacentHTML('beforeend', /^https:\/\//i.test(custom) ? '<img class="vd-photo" alt="Selected image" src="' + escH(custom) + '">' : '<span class="cms-hint">Upload a photo or screenshot, or paste its link below. This is shown as the testimonial.</span>');
+            return;
+          }
+          if (id) {
+            [['', 'Default'], ['hq1', 'Frame 1'], ['hq2', 'Frame 2'], ['hq3', 'Frame 3']].forEach(function (f) {
+              out += '<button type="button" class="vd-fr' + (!custom && pick === f[0] ? ' on' : '') + '" data-pick="' + f[0] + '" aria-pressed="' + (!custom && pick === f[0]) + '"><img alt="" src="https://i.ytimg.com/vi/' + escH(id) + '/' + (f[0] || 'hqdefault') + '.jpg">' + f[1] + '</button>';
+            });
+          } else out = '<span class="cms-hint">Paste the YouTube link to choose one of its frames.</span>';
+          if (/^https:\/\//i.test(custom)) out += '<div class="vd-fr on"><img alt="" src="' + escH(custom) + '">Your image</div>';
+          fb.innerHTML = out;
+        }
+        function bind(p) {
+          var typ = $(p + 'Typ'), box2 = $(p + 'YtBox');
+          typ.addEventListener('change', function () { box2.hidden = typ.value === 'image'; frames(p); });
+          $(p + 'Url').addEventListener('input', function () { frames(p); });
+          $(p + 'Cover').addEventListener('input', function () { frames(p); });
+          $(p + 'Frames').addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-pick]'); if (!b) return;
+            $(p + 'Pick').value = b.getAttribute('data-pick'); $(p + 'Cover').value = ''; hint(p, ''); frames(p);
+          });
+          $(p + 'File').addEventListener('change', function () {
+            var f = this.files && this.files[0]; if (!f) return;
+            uploading++; hint(p, 'Uploading…');
+            S.uploadImage(f).then(function (url) { $(p + 'Cover').value = url; hint(p, 'Uploaded.'); frames(p); },
+              function (er) { hint(p, (er && er.message) || 'Upload failed.', true); }).then(function () { uploading--; $(p + 'File').value = ''; });
+          });
+          frames(p);
+        }
+        function read(p) {
+          var type = $(p + 'Typ').value, name = $(p + 'Name').value.trim(), note = $(p + 'Note').value.trim(), custom = $(p + 'Cover').value.trim();
+          if (uploading) return { err: 'Please wait, the image is still uploading.' };
+          if (custom && !/^https:\/\//i.test(custom)) return { err: 'The image link must start with https://' };
+          if (type === 'image') {
+            if (!custom) return { err: 'Upload a photo (or paste an https image link) for this testimonial.' };
+            return { item: { type: 'image', url: '', name: name, note: note, cover: custom, start: 0 } };
+          }
+          var url = $(p + 'Url').value.trim(), start = S.parseStart($(p + 'Start').value);
+          if (!S.ytId(url)) return { err: 'Please paste a valid YouTube link (youtube.com or youtu.be).' };
+          if (isNaN(start)) return { err: 'The start time looks wrong. Use seconds (90) or minutes:seconds (1:30).' };
+          return { item: { type: 'youtube', url: url, name: name, note: note, cover: custom || $(p + 'Pick').value, start: start } };
+        }
+
         box.innerHTML =
-          '<section class="box"><h2>Add a video</h2><p class="cms-sub">Paste a YouTube link. The video plays on the “Modiv’s Testimonials” page, found under More in the menu bar. New videos appear at the end.</p><form id="vdForm" novalidate>' +
-          fld('vUrl', 'YouTube link', '<input id="vUrl" placeholder="https://youtu.be/…" inputmode="url">', 'Any normal YouTube link works (watch, youtu.be or shorts). The video must allow embedding on YouTube.') +
-          '<div class="cms-2">' + fld('vName', 'Title <small>(optional)</small>', '<input id="vName" maxlength="100" placeholder="e.g. A message from our founder">') +
-          fld('vNote', 'Short line <small>(optional)</small>', '<input id="vNote" maxlength="160" placeholder="e.g. Watch the video">') + '</div>' +
-          '<div class="cms-err" id="vErr" role="alert"></div><button class="cbtn y" type="submit">Add video</button></form></section>' +
-          '<section class="box"><div class="cms-head"><h2>Videos (' + list.length + ')</h2><a class="cbtn sm" href="modivs-videos.html" target="_blank" rel="noopener">View on site</a></div>' +
+          '<section class="box"><h2>Add a testimonial</h2><p class="cms-sub">Paste a YouTube link and, if you like, choose the keyframe shown before it plays (one of YouTube’s frames or your own picture). Or add a photo-only testimonial. It appears on the “Modiv’s Testimonials” page, found under More in the menu bar. New ones appear at the end.</p><form id="vdForm" novalidate>' +
+          formHtml('v') + '<div class="cms-err" id="vErr" role="alert"></div><button class="cbtn y" type="submit">Add testimonial</button></form></section>' +
+          '<section class="box"><div class="cms-head"><h2>Testimonials (' + list.length + ')</h2><a class="cbtn sm" href="modivs-videos.html" target="_blank" rel="noopener">View on site</a></div>' +
           (list.length ? list.map(function (v, i) {
-            var id = S.ytId(v.url);
             if (v.id === editVidId) {
-              return '<div class="cms-row" style="display:block">' +
-                fld('eUrl', 'YouTube link', '<input id="eUrl" value="' + escH(v.url) + '">') +
-                '<div class="cms-2">' + fld('eName', 'Title', '<input id="eName" maxlength="100" value="' + escH(v.name) + '">') + fld('eNote', 'Short line', '<input id="eNote" maxlength="160" value="' + escH(v.note) + '">') + '</div>' +
+              return '<div class="cms-row" style="display:block">' + formHtml('e', v) +
                 '<div class="cms-err" id="eErr" role="alert"></div><div class="acts3" style="margin-top:8px"><button type="button" class="cbtn y sm" data-save-vid="' + escH(v.id) + '">Save changes</button><button type="button" class="cbtn sm" data-cancel-vid>Cancel</button></div></div>';
             }
-            return '<div class="cms-row"><div style="display:flex;gap:12px;align-items:center;min-width:0"><img src="https://i.ytimg.com/vi/' + escH(id) + '/mqdefault.jpg" alt="" width="96" height="54" style="border-radius:8px;object-fit:cover;background:#1A2035;flex:none">' +
-              '<div style="min-width:0"><b>' + escH(v.name || 'Untitled video') + '</b><small>' + escH(v.note) + '</small><small style="overflow:hidden;text-overflow:ellipsis"><a style="color:inherit" href="' + escH(v.url) + '" target="_blank" rel="noopener">' + escH(v.url) + '</a></small></div></div>' +
+            var photo = v.type === 'image';
+            return '<div class="cms-row"><div style="display:flex;gap:12px;align-items:center;min-width:0"><img src="' + escH(S.coverSrc(v)) + '" alt="" width="96" height="54" style="border-radius:8px;object-fit:cover;background:#1A2035;flex:none">' +
+              '<div style="min-width:0"><b>' + escH(v.name || (photo ? 'Photo testimonial' : 'Untitled video')) + '</b><small>' + (photo ? '<span class="cms-tag">Photo</span>' : '') + escH(v.note) + (v.start ? ' · starts at ' + escH(S.fmtStart(v.start)) : '') + '</small>' +
+              (photo ? '' : '<small style="overflow:hidden;text-overflow:ellipsis"><a style="color:inherit" href="' + escH(v.url) + '" target="_blank" rel="noopener">' + escH(v.url) + '</a></small>') + '</div></div>' +
               '<div class="acts3"><button type="button" class="cbtn sm" data-vid-mv="-1" data-id="' + escH(v.id) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">↑</button>' +
               '<button type="button" class="cbtn sm" data-vid-mv="1" data-id="' + escH(v.id) + '"' + (i === list.length - 1 ? ' disabled' : '') + ' aria-label="Move down">↓</button>' +
               '<button type="button" class="cbtn sm" data-edit-vid="' + escH(v.id) + '">Edit</button><button type="button" class="cbtn sm del" data-del-vid="' + escH(v.id) + '">Delete</button></div></div>';
-          }).join('') : '<p class="cms-empty">No videos yet. Add one above.</p>') + '</section>';
+          }).join('') : '<p class="cms-empty">No testimonials yet. Add one above.</p>') + '</section>';
+
+        bind('v');
+        if (editVidId && $('eTyp')) bind('e');
 
         $('vdForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          var url = $('vUrl').value.trim(), er = $('vErr');
-          if (!S.ytId(url)) { er.textContent = 'Please paste a valid YouTube link (youtube.com or youtu.be).'; return; }
-          if (list.some(function (v) { return S.ytId(v.url) === S.ytId(url); })) { er.textContent = 'This video is already in the list.'; return; }
-          saveVids(list.concat([{ id: 'v' + Date.now().toString(36), url: url, name: $('vName').value.trim(), note: $('vNote').value.trim() }]), 'Video added.');
+          var er = $('vErr'), r = read('v');
+          if (r.err) { er.textContent = r.err; return; }
+          if (r.item.type === 'youtube' && list.some(function (v) { return v.type !== 'image' && S.ytId(v.url) === S.ytId(r.item.url) && (v.start || 0) === r.item.start; })) { er.textContent = 'This video is already in the list (use a different start time to feature another moment).'; return; }
+          r.item.id = 'v' + Date.now().toString(36);
+          saveVids(list.concat([r.item]), 'Testimonial added.');
         });
         box.querySelectorAll('[data-edit-vid]').forEach(function (b) { b.addEventListener('click', function () { editVidId = b.getAttribute('data-edit-vid'); renderCms(); }); });
         box.querySelectorAll('[data-cancel-vid]').forEach(function (b) { b.addEventListener('click', function () { editVidId = null; renderCms(); }); });
         box.querySelectorAll('[data-save-vid]').forEach(function (b) {
           b.addEventListener('click', function () {
-            var id = b.getAttribute('data-save-vid'), url = $('eUrl').value.trim();
-            if (!S.ytId(url)) { $('eErr').textContent = 'Please paste a valid YouTube link.'; return; }
-            saveVids(list.map(function (v) { return v.id === id ? { id: id, url: url, name: $('eName').value.trim(), note: $('eNote').value.trim() } : v; }), 'Video updated.');
+            var id = b.getAttribute('data-save-vid'), r = read('e');
+            if (r.err) { $('eErr').textContent = r.err; return; }
+            r.item.id = id;
+            saveVids(list.map(function (v) { return v.id === id ? r.item : v; }), 'Testimonial updated.');
           });
         });
         box.querySelectorAll('[data-vid-mv]').forEach(function (b) {
@@ -5129,8 +5204,8 @@
         box.querySelectorAll('[data-del-vid]').forEach(function (b) {
           b.addEventListener('click', function () {
             var id = b.getAttribute('data-del-vid'), v = list.filter(function (x) { return x.id === id; })[0];
-            if (!v || !confirm('Delete this video' + (v.name ? ' (' + v.name + ')' : '') + ' from the home page?')) return;
-            saveVids(list.filter(function (x) { return x.id !== id; }), 'Video deleted.');
+            if (!v || !confirm('Delete this testimonial' + (v.name ? ' (' + v.name + ')' : '') + '?')) return;
+            saveVids(list.filter(function (x) { return x.id !== id; }), 'Testimonial deleted.');
           });
         });
       }
@@ -5604,7 +5679,7 @@
         chat: ['Chat & Inquiries Monitoring', 'Conversations between students and tutors.'],
         shop: ['Shop Items', 'Manage e-books and video lectures.'],
         pricing: ['Lead Unlock Rate', 'Set how many coins a tutor pays to unlock one student lead.'],
-        videos: ['Videos', 'Videos shown on the “Modiv’s Testimonials” page (More menu).'],
+        videos: ['Testimonials', 'YouTube and photo testimonials shown on the “Modiv’s Testimonials” page (More menu).'],
         blogs: ['Blogs', 'Study blogs written by tutors.'],
         reviews: ['Reviews', 'Approve reviews shown on the home page.'],
         chat_leads: ['Chat Leads', 'Visitors who used the website chat: role, name, mobile number, issue, answers and full conversation.'],

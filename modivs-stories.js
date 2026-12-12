@@ -4,6 +4,11 @@
    They are saved to Firestore site_content/stories (anyone reads, only admins write; see firestore.rules)
    and mirrored in localStorage. The two videos below are shown until the admin saves a list.
    Any normal YouTube link works: youtube.com/watch?v=..., youtu.be/..., youtube.com/shorts/...
+   Each item is { id, type, url, name, note, cover, start }:
+     type  'youtube' (default) = plays a YouTube video; 'image' = a photo / keyframe-only testimonial (no video)
+     cover the keyframe shown before play: '' = YouTube default, 'hq1'|'hq2'|'hq3' = one of YouTube's own
+           auto-captured frames, or an https:// image URL (uploaded from Admin > Videos). Required for type 'image'.
+     start second to start playing from (0 = beginning).
    ------------------------------------------------------------------ */
 (function(w){
   'use strict';
@@ -25,11 +30,68 @@
     return m ? m[1] : '';
   }
   function isShort(u){ return /youtube(?:-nocookie)?\.com\/shorts\//i.test(String(u || '')); }
+  function cleanCover(c){
+    c = String(c || '').trim();
+    return (/^hq[123]$/.test(c) || /^https:\/\/[^\s"'<>]+$/i.test(c)) ? c.slice(0, 1500) : '';
+  }
+  // '90', '1:30', '1:02:03' -> seconds (0 when empty or invalid)
+  function parseStart(v){
+    if(typeof v === 'number') return isFinite(v) && v > 0 ? Math.min(Math.floor(v), 86399) : 0;
+    v = String(v == null ? '' : v).trim(); if(!v) return 0;
+    if(!/^\d+(:\d{1,2}){0,2}$/.test(v)) return NaN;
+    var n = v.split(':').reduce(function(a, b){ return a * 60 + (+b); }, 0);
+    return Math.min(n, 86399);
+  }
+  function fmtStart(n){
+    n = parseStart(n) || 0; if(!n) return '';
+    var h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), sec = n % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
   function clean(list){
     return (Array.isArray(list) ? list : []).map(function(x, i){
-      return { id: String(x.id || ('v' + Date.now().toString(36) + i)), url: String(x.url || '').trim(),
-               name: String(x.name || '').trim().slice(0, 100), note: String(x.note || '').trim().slice(0, 160) };
-    }).filter(function(x){ return ytId(x.url); });
+      var type = x.type === 'image' ? 'image' : 'youtube';
+      return { id: String(x.id || ('v' + Date.now().toString(36) + i)), type: type,
+               url: type === 'youtube' ? String(x.url || '').trim() : '',
+               name: String(x.name || '').trim().slice(0, 100), note: String(x.note || '').trim().slice(0, 160),
+               cover: cleanCover(x.cover), start: type === 'youtube' ? (parseStart(x.start) || 0) : 0 };
+    }).filter(function(x){ return x.type === 'image' ? /^https:\/\//.test(x.cover) : ytId(x.url); });
+  }
+  // The keyframe (still image) shown for an item before it is played
+  function coverSrc(s){
+    if(!s) return '';
+    if(s.type === 'image') return s.cover || '';
+    var id = ytId(s.url), c = s.cover || '';
+    if(/^hq[123]$/.test(c)) return 'https://i.ytimg.com/vi/' + id + '/' + c + '.jpg';
+    return c || ('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg');
+  }
+  // Shrinks the chosen photo to at most 1280px, uploads it to Firebase Storage (public/, admin-only write) and resolves with its URL
+  function uploadImage(file){
+    return new Promise(function(res, rej){
+      if(!file) return rej(new Error('Choose an image first.'));
+      if(!/^image\/(jpeg|png|webp)$/i.test(file.type)) return rej(new Error('Please choose a JPG, PNG or WebP image.'));
+      if(file.size > 15 * 1024 * 1024) return rej(new Error('That image is over 15 MB. Please choose a smaller one.'));
+      if(!w.firebase || typeof w.firebase.storage !== 'function') return rej(new Error('Firebase Storage did not load on this page. Refresh and try again.'));
+      var objUrl = URL.createObjectURL(file), img = new Image();
+      img.onerror = function(){ URL.revokeObjectURL(objUrl); rej(new Error('Could not read that image.')); };
+      img.onload = function(){
+        URL.revokeObjectURL(objUrl);
+        var sc = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function(b){
+          if(!b) return rej(new Error('Could not prepare that image.'));
+          var ref = w.firebase.storage().ref('public/testimonial-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7) + '.jpg');
+          ref.put(b, { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000' })
+            .then(function(){ return ref.getDownloadURL(); })
+            .then(res, function(e){
+              rej(new Error(e && e.code === 'storage/unauthorized'
+                ? 'Firebase Storage blocked the upload. Log in as admin and publish storage.rules (firebase deploy --only storage).'
+                : ((e && e.message) || 'Upload failed.')));
+            });
+        }, 'image/jpeg', 0.85);
+      };
+      img.src = objUrl;
+    });
   }
   function readLocal(){ try{ var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : null; }catch(e){ return null; } }
   function writeLocal(a){ try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} }
@@ -61,7 +123,7 @@
         .then(function(){ return { cloud: true }; }, function(e){ return { cloud: false, reason: (e && e.code) || 'error' }; });
     });
   }
-  w.ModivsStories = { ytId: ytId, defaults: function(){ return copy(DEFAULTS); }, cached: cached, load: load, save: save };
+  w.ModivsStories = { ytId: ytId, coverSrc: coverSrc, parseStart: parseStart, fmtStart: fmtStart, uploadImage: uploadImage, defaults: function(){ return copy(DEFAULTS); }, cached: cached, load: load, save: save };
 
   /* ---------- home page rendering (only where #storiesBox exists) ---------- */
   // The built bundle loads in <head>, before #storiesBox exists, so wait for the DOM before looking for it.
@@ -96,20 +158,28 @@
     '#stories .st-fail{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:16px;background:rgba(26,32,53,.96);color:#FEF7EA;font-weight:600;font-size:.9rem;line-height:1.4}',
     '#stories .st-fail a{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:800;text-decoration:none;padding:9px 18px;border-radius:10px}',
     '#stories .st-empty{color:var(--muted)}',
+    '#stories .st-card.photo .st-vid{aspect-ratio:auto;background:#fff}',
+    '#stories .st-card.photo .st-vid img{position:static;height:auto;display:block}',
     '@media(prefers-reduced-motion:reduce){#stories .st-btn,#stories .st-play{transition:none}}'
   ].join('\n');
   document.head.appendChild(css);
 
-  function thumbMedia(id, i, name){
-    return '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
-      '<button type="button" class="st-play" data-i="' + i + '" aria-label="Play video: ' + esc(name || 'video') + '"><span class="st-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>';
+  function thumbMedia(s, i){
+    var id = ytId(s.url), src = coverSrc(s), fb = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    return '<img src="' + esc(src) + '" data-fb="' + (src !== fb ? esc(fb) : '') + '" alt="" loading="lazy" onerror="if(this.dataset.fb&&!this.dataset.tried){this.dataset.tried=1;this.src=this.dataset.fb}else{this.style.display=\'none\'}">' +
+      '<button type="button" class="st-play" data-i="' + i + '" aria-label="Play video: ' + esc(s.name || 'video') + '"><span class="st-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>';
+  }
+
+  function media(s, i){
+    if(s.type === 'image') return '<img src="' + esc(coverSrc(s)) + '" alt="' + esc(s.name ? 'Testimonial from ' + s.name : 'Testimonial') + '" loading="lazy" onerror="this.style.display=\'none\'">';
+    return thumbMedia(s, i);
   }
 
   function card(s, i){
-    var id = ytId(s.url);
-    return '<article class="st-card' + (isShort(s.url) ? ' vert' : '') + '"><div class="st-vid" data-i="' + i + '">' + thumbMedia(id, i, s.name) + '</div>' +
-      ((s.name || s.note) ? '<div class="st-body">' + (s.name ? '<b>' + esc(s.name) + '</b>' : '') + (s.note ? '<p>' + esc(s.note) + '</p>' : '') +
-      '<a class="st-ext" href="https://www.youtube.com/watch?v=' + esc(id) + '" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>' : '') + '</article>';
+    var photo = s.type === 'image', id = photo ? '' : ytId(s.url);
+    return '<article class="st-card' + (photo ? ' photo' : (isShort(s.url) ? ' vert' : '')) + '"><div class="st-vid" data-i="' + i + '">' + media(s, i) + '</div>' +
+      ((s.name || s.note || !photo) ? '<div class="st-body">' + (s.name ? '<b>' + esc(s.name) + '</b>' : '') + (s.note ? '<p>' + esc(s.note) + '</p>' : '') +
+      (photo ? '' : '<a class="st-ext" href="https://www.youtube.com/watch?v=' + esc(id) + (s.start ? '&t=' + s.start + 's' : '') + '" target="_blank" rel="noopener">Watch on YouTube ↗</a>') + '</div>' : '') + '</article>';
   }
 
   var activeIndex = null;
@@ -127,12 +197,12 @@
   }
 
   function play(i){
-    var s = list[i], id = s && ytId(s.url); if(!id) return;
+    var s = list[i], id = s && s.type !== 'image' && ytId(s.url); if(!id) return;
 
     // Local files (file://) cannot embed YouTube videos because browsers send no referer (YouTube Error 153).
     // In that case, open the video directly on YouTube and show a helpful prompt.
     if(location.protocol === 'file:'){
-      window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id), '_blank', 'noopener');
+      window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id) + (s.start ? '&t=' + s.start + 's' : ''), '_blank', 'noopener');
       var fVid = box.querySelector('.st-vid[data-i="' + i + '"]');
       if(fVid) failUI(fVid, id, 'Opened video on YouTube! (Local file:// URLs cannot embed YouTube players due to YouTube security policy. Run via a local web server to play inside the page.)');
       return;
@@ -141,14 +211,14 @@
     // Reset other playing video containers to thumbnail
     box.querySelectorAll('.st-vid').forEach(function(el){
       var idx = +el.getAttribute('data-i');
-      if(idx !== i && list[idx]){
-        el.innerHTML = thumbMedia(ytId(list[idx].url), idx, list[idx].name);
+      if(idx !== i && list[idx] && list[idx].type !== 'image'){
+        el.innerHTML = thumbMedia(list[idx], idx);
       }
     });
 
     var vid = box.querySelector('.st-vid[data-i="' + i + '"]'); if(!vid) return;
     activeIndex = i;
-    vid.innerHTML = '<iframe src="https://www.youtube.com/embed/' + esc(id) + '?autoplay=1&rel=0&playsinline=1" title="' + esc(s.name || 'Video') + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    vid.innerHTML = '<iframe src="https://www.youtube.com/embed/' + esc(id) + '?autoplay=1&rel=0&playsinline=1' + (s.start ? '&start=' + s.start : '') + '" title="' + esc(s.name || 'Video') + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   }
 
   box.addEventListener('click', function(e){
